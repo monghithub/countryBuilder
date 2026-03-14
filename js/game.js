@@ -165,12 +165,7 @@ export class Game {
     const pt = this._screenPt(e);
 
     if (this.state === State.MENU) {
-      // Botón Jugar
-      const btnX = this.canvas.width / 2 - 100;
-      const btnY = this.canvas.height / 2 + 60;
-      if (pt.x >= btnX && pt.x <= btnX + 200 && pt.y >= btnY && pt.y <= btnY + 55) {
-        this._setState(State.GRID);
-      }
+      this._setState(State.GRID);
       return;
     }
 
