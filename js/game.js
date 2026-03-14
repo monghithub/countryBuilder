@@ -102,12 +102,13 @@ export class Game {
       }
     }, { passive: false });
 
-    this.canvas.addEventListener('mousedown', e => this._onDown(e));
+    this.canvas.addEventListener('mousedown', e => {
+      this._mouseDownPt = this._screenPt(e);
+      this._onDown(e);
+    });
     this.canvas.addEventListener('mousemove', e => this._onMove(e));
-    this.canvas.addEventListener('mouseup',   e => { this._onUp(e); e.preventDefault(); });
+    this.canvas.addEventListener('mouseup',   e => this._onUp(e));
     this.canvas.addEventListener('click',     e => this._onClick(e));
-    // Bloquear el click auto-generado tras mouseup en CUTTING
-    this.canvas.addEventListener('mouseup', () => { this._blockNextClick = true; }, true);
   }
 
   _screenPt(e) {
@@ -161,8 +162,12 @@ export class Game {
   }
 
   _onClick(e) {
-    if (this._blockNextClick) { this._blockNextClick = false; return; }
     const pt = this._screenPt(e);
+    // Ignorar si el usuario arrastró más de 8px (fue un drag, no un click)
+    if (this._mouseDownPt) {
+      const dx = pt.x - this._mouseDownPt.x, dy = pt.y - this._mouseDownPt.y;
+      if (Math.hypot(dx, dy) > 8) return;
+    }
 
     if (this.state === State.MENU) {
       this._setState(State.GRID);
